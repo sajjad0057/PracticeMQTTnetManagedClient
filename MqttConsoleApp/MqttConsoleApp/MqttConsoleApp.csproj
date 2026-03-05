@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>preview</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<RootNamespace>MqttDemo</RootNamespace>
+		<AssemblyName>MqttDemo</AssemblyName>
+	</PropertyGroup>
+
+	<!--
+    MQTTnet v5 breaking changes from v4:
+      - MqttFactory split into MqttClientFactory + MqttServerFactory
+      - CreateMqttClient() returns IMqttClient  (use interface, not concrete class)
+      - ManagedClient extension REMOVED — manual reconnect via DisconnectedAsync
+      - Server moved to separate package MQTTnet.Server (not needed here)
+      - All MQTTnet.Client.* sub-namespaces collapsed into root MQTTnet namespace
+      - WithCleanSession() renamed to WithCleanStart()
+      - Default MQTT protocol version is now 5.0.0
+  -->
+	<ItemGroup>
+		<PackageReference Include="MQTTnet"                                  Version="5.0.1.1416" />
+		<PackageReference Include="Microsoft.Extensions.Configuration"       Version="9.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json"  Version="9.0.0" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging"             Version="9.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Console"     Version="9.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="appsettings.json">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+</Project>
