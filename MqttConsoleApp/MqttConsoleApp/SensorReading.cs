@@ -12,15 +12,15 @@ public abstract record SensorReading
     public string Sensor { get; init; } = "";
 
     public string ToJson() =>
-        JsonSerializer.Serialize(this, this.GetType(), SensorJsonContext.Default.Options);
+        JsonSerializer.Serialize(this);
 }
 
 public sealed record TemperatureReading : SensorReading;
 public sealed record HumidityReading : SensorReading;
 
-[JsonSerializable(typeof(TemperatureReading))]
-[JsonSerializable(typeof(HumidityReading))]
-[JsonSourceGenerationOptions(
-    WriteIndented = false,
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-internal partial class SensorJsonContext : JsonSerializerContext { }
+//[JsonSerializable(typeof(TemperatureReading))]
+//[JsonSerializable(typeof(HumidityReading))]
+//[JsonSourceGenerationOptions(
+//    WriteIndented = false,
+//    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+//internal partial class SensorJsonContext : JsonSerializerContext { }

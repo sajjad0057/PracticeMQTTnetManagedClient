@@ -13,6 +13,10 @@ public sealed class MqttConfig
     public int ReconnectDelaySecs { get; init; } = 5;
     public string[] Topics { get; init; } = [];
     public int QoS { get; init; } = 1;
+
+    /// <summary>Max messages held in the publish queue while disconnected.</summary>
+    public int QueueCapacity { get; init; } = 500;
+
     public PublishTopicsConfig PublishTopics { get; init; } = new();
 }
 

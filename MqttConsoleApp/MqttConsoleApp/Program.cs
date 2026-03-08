@@ -7,7 +7,7 @@ using MqttDemo;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("""
 +----------------------------------------------------------+
-|  MQTTnet v5  .NET 10  EMQX Broker Demo                   |
+|  MQTTnet v5  .NET 10  EMQX  Publish Queue Demo          |
 |  Broker : broker.emqx.io:1883                            |
 |  Press Ctrl+C to exit                                    |
 +----------------------------------------------------------+
@@ -45,14 +45,15 @@ Console.CancelKeyPress += (_, e) =>
     cts.Cancel();
 };
 
-// ── Connect ───────────────────────────────────────────────────────
+// ── Connect + start drain loop ────────────────────────────────────
 await mqttService.StartAsync(cts.Token);
 
-// ── Publish loop (sensor simulation, every 3 s) ───────────────────
+// ── Publish loop (sensor simulation every 3 s) ────────────────────
 var rng = new Random();
 int cycle = 0;
 
-logger.LogInformation("[APP] Publish loop started");
+logger.LogInformation(
+    "[APP] Publish loop started | QueueCapacity={Cap}", mqttConfig.QueueCapacity);
 
 while (!cts.Token.IsCancellationRequested)
 {
@@ -76,28 +77,25 @@ while (!cts.Token.IsCancellationRequested)
         Sensor = "DHT22"
     };
 
-    Console.WriteLine($"\n-- Cycle #{cycle} ----------------------------------");
+    Console.WriteLine($"\n-- Cycle #{cycle} | Queued={mqttService.QueuedCount} " +
+                      $"Delivered={mqttService.TotalDelivered} " +
+                      $"Dropped={mqttService.TotalDropped} --");
 
-    await mqttService.PublishAsync(
+    // EnqueueAsync — safe even when disconnected
+    await mqttService.EnqueueAsync(
         mqttConfig.PublishTopics.Temperature,
         temp.ToJson(),
         MqttQualityOfServiceLevel.AtLeastOnce,
         ct: cts.Token);
 
-    await mqttService.PublishAsync(
+    await mqttService.EnqueueAsync(
         mqttConfig.PublishTopics.Humidity,
         hum.ToJson(),
         MqttQualityOfServiceLevel.AtMostOnce,
         ct: cts.Token);
 
-    try 
-    { 
-        await Task.Delay(3_000, cts.Token); 
-    }
-    catch (TaskCanceledException) 
-    { 
-        break; 
-    }
+    try { await Task.Delay(3_000, cts.Token); }
+    catch (TaskCanceledException) { break; }
 }
 
 // ── Shutdown ──────────────────────────────────────────────────────
