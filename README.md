@@ -1,1 +1,1 @@
-### please checkout to MqttCCnslApp branch
+### please checkout to MqttCnslApp branch
